@@ -80,9 +80,13 @@ export function useRemoteSync(
   const isFirstPushEffectRunRef = useRef(true);
   const pushTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const gridsRef = useRef(grids);
-  gridsRef.current = grids;
   const onRemoteUpdateRef = useRef(onRemoteUpdate);
-  onRemoteUpdateRef.current = onRemoteUpdate;
+  // Écrites après le rendu (jamais pendant), et déclarées avant les effets de
+  // sondage et de poussée pour qu'ils lisent toujours les valeurs à jour.
+  useEffect(() => {
+    gridsRef.current = grids;
+    onRemoteUpdateRef.current = onRemoteUpdate;
+  });
 
   useEffect(() => {
     if (!workerUrl || !code) return;
