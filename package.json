@@ -52,5 +52,8 @@
   "allowScripts": {
     "@swc/core": true,
     "core-js": false
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.0"
   }
 }
