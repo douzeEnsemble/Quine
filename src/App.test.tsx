@@ -6,6 +6,14 @@ import { buildCells, type Grid } from "./lib/bingo";
 import { encodeGridsToParam } from "./lib/share";
 import { loadGrids, saveGrids } from "./lib/storage";
 
+
+// Enveloppe la vraie MotionConfig pour lire le réglage qu'elle reçoit.
+const motionConfig = vi.hoisted(() => vi.fn());
+vi.mock("framer-motion", async (original) => {
+  const actual = await original<typeof import("framer-motion")>();
+  return { ...actual, MotionConfig: (props: Parameters<typeof actual.MotionConfig>[0]) => (motionConfig(props.reducedMotion), <actual.MotionConfig {...props} />) };
+});
+
 function makeGrid(overrides: Partial<Grid> = {}): Grid {
   const size = overrides.size ?? 3;
   const freeCenter = overrides.freeCenter ?? false;
@@ -240,4 +248,16 @@ describe("App — détails", () => {
     );
   });
 });
+});
+
+describe("réglages d’accessibilité", () => {
+  it("s’appliquent dès qu’ils changent, animations comprises", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(motionConfig).toHaveBeenLastCalledWith("user");
+    await user.click(screen.getByRole("button", { name: "Apparence et accessibilité" }));
+    await user.click(screen.getByRole("checkbox", { name: "Réduire les animations" }));
+    expect(document.documentElement.hasAttribute("data-reduce-motion")).toBe(true);
+    expect(motionConfig).toHaveBeenLastCalledWith("always");
+  });
 });
