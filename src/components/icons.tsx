@@ -319,3 +319,12 @@ export function PrintIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function AccessibilityIcon(props: IconProps) {
+  return (
+    <svg {...BASE} {...STROKE} {...props}>
+      <circle cx="12" cy="4.5" r="1.8" />
+      <path d="M4.5 8.5c2.4 1 4.8 1.5 7.5 1.5s5.1-.5 7.5-1.5M12 10v5m0 0-3 6m3-6 3 6" />
+    </svg>
+  )
+}

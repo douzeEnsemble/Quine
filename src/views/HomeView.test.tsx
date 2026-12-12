@@ -1510,3 +1510,20 @@ describe("HomeView — détails", () => {
   });
 });
 
+describe('famille douzeEnsemble', () => {
+  it('porte le monogramme, lien vers le site', () => {
+    renderHome()
+    const link = document.querySelector('a.monogram')!
+    expect(link).toHaveAttribute('href', 'https://www.douzeensemble.fr/')
+    expect(link.querySelector('img')).toHaveAttribute('alt', 'Site douzeEnsemble')
+  })
+
+  it('ouvre puis ferme les réglages d’accessibilité depuis le menu', () => {
+    renderHome()
+    fireEvent.click(screen.getByRole('button', { name: /^Ouvrir le menu/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Accessibilité' }))
+    expect(screen.getByRole('dialog', { name: 'Accessibilité' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    expect(screen.queryByRole('dialog', { name: 'Accessibilité' })).not.toBeInTheDocument()
+  })
+})

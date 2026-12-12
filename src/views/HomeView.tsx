@@ -1,3 +1,4 @@
+import { AccessibilityModal } from "../components/AccessibilityModal";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { Reorder } from "framer-motion";
 import type { ThemePreference } from "../lib/theme";
@@ -13,6 +14,7 @@ import { navigate } from "../hooks/useHashRoute";
 import { useRemoteSync } from "../hooks/useRemoteSync";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import {
+  AccessibilityIcon,
   ArchiveIcon,
   CloseIcon,
   EyeIcon,
@@ -112,6 +114,7 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
   // toujours visible dans l'en-tête : c'est l'action la plus fréquente, elle
   // ne doit pas se cacher derrière un clic supplémentaire.
   const [menuOpen, setMenuOpen] = useState(false);
+  const [a11yOpen, setA11yOpen] = useState(false);
 
   // Garde un instantané des grilles avant une suppression, pour permettre de
   // l'annuler pendant quelques secondes via le message qui apparaît en bas
@@ -429,6 +432,9 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
       {!focusMode && (
         <>
           <header className="topbar">
+            <a className="monogram" href="https://www.douzeensemble.fr/">
+              <img src={`${import.meta.env.BASE_URL}monogramme.svg`} width="36" height="36" alt="Site douzeEnsemble" />
+            </a>
             <h1>Quine</h1>
             <div className="topbar-actions">
               <button className="btn btn-chrome" onClick={() => navigate("editor")}>
@@ -471,6 +477,17 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
                   title={`Thème : ${THEME_LABEL[themePreference]}`}
                 >
                   <ThemeIcon />
+                </button>
+                <button
+                  className="icon-btn"
+                  onClick={() => {
+                    setA11yOpen(true);
+                    setMenuOpen(false);
+                  }}
+                  aria-label="Accessibilité"
+                  title="Accessibilité"
+                >
+                  <AccessibilityIcon />
                 </button>
                 <button
                   className={`icon-btn${hasSyncError ? " icon-btn--alert" : ""}`}
@@ -579,6 +596,8 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
           ))}
         </Reorder.Group>
       )}
+
+      {a11yOpen && <AccessibilityModal onClose={() => setA11yOpen(false)} />}
 
       {syncOpen && (
         <ErrorBoundary
