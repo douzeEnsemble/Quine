@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { ACCESSIBILITY_KEY, applyAccessibility, parseAccessibility, setAccessibility } from '../lib/accessibility'
-import { AccessibilityModal } from './AccessibilityModal'
+import { PreferencesButton } from './Preferences'
 
 const OFF = { largeText: false, highContrast: false, reduceMotion: false }
 
@@ -34,11 +34,17 @@ describe('applyAccessibility', () => {
   })
 })
 
-describe('AccessibilityModal', () => {
+const open = (theme: 'system' | 'light' | 'dark' = 'system', onThemeChange = vi.fn()) => {
+  const view = render(<PreferencesButton theme={theme} onThemeChange={onThemeChange} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Apparence et accessibilité' }))
+  return view
+}
+
+describe('le panneau des réglages', () => {
   const box = (name: RegExp) => screen.getByRole('checkbox', { name })
 
   it('enregistre chaque choix sans toucher aux autres', () => {
-    render(<AccessibilityModal onClose={() => {}} />)
+    open()
     fireEvent.click(box(/Texte plus grand/))
     fireEvent.click(box(/Contraste élevé/))
     expect(box(/Texte plus grand/)).toBeChecked()
@@ -54,7 +60,7 @@ describe('AccessibilityModal', () => {
 
   it('suit un réglage changé ailleurs, puis cesse d’écouter', () => {
     const remove = vi.spyOn(window, 'removeEventListener')
-    const { unmount } = render(<AccessibilityModal onClose={() => {}} />)
+    const { unmount } = open()
     act(() => {
       window.localStorage.setItem(ACCESSIBILITY_KEY, JSON.stringify({ reduceMotion: true }))
       window.dispatchEvent(new StorageEvent('storage'))
@@ -72,24 +78,45 @@ describe('AccessibilityModal', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('refusé')
     })
-    render(<AccessibilityModal onClose={() => {}} />)
+    open()
     fireEvent.click(box(/Texte plus grand/))
     expect(box(/Texte plus grand/)).toBeChecked()
     act(() => setAccessibility(OFF))
   })
 
   it('se ferme par la croix, par Échap et par un clic à côté, pas par un clic dedans', () => {
-    const onClose = vi.fn()
-    const { unmount } = render(<AccessibilityModal onClose={onClose} />)
+    open()
+    const reopen = () => fireEvent.click(screen.getByRole('button', { name: 'Apparence et accessibilité' }))
     fireEvent.click(screen.getByRole('dialog'))
-    fireEvent.keyDown(document, { key: 'a' })
-    expect(onClose).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }))
-    fireEvent.keyDown(document, { key: 'Escape' })
-    fireEvent.click(document.querySelector('.modal-overlay')!)
-    expect(onClose).toHaveBeenCalledTimes(3)
-    unmount()
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(onClose).toHaveBeenCalledTimes(3)
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'a' })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    for (const close of [
+      () => fireEvent.click(screen.getByRole('button', { name: 'Fermer' })),
+      () => fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' }),
+      () => fireEvent.click(document.querySelector('.modal-overlay')!),
+    ]) {
+      close()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      reopen()
+    }
+  })
+
+  it('reste fermé tant qu’on ne l’ouvre pas, et prend le focus à l’ouverture', () => {
+    render(<PreferencesButton theme="system" onThemeChange={() => {}} />)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Apparence et accessibilité' }))
+    expect(screen.getByRole('dialog')).toHaveAttribute('tabindex', '-1')
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
+  })
+
+  it('coche le thème courant et transmet le choix', () => {
+    const onThemeChange = vi.fn()
+    open('light', onThemeChange)
+    expect(screen.getByRole('radio', { name: 'Clair' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Auto' })).not.toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: 'Sombre' }))
+    expect(onThemeChange).toHaveBeenCalledWith('dark')
+    fireEvent.click(screen.getByRole('radio', { name: 'Auto' }))
+    expect(onThemeChange).toHaveBeenLastCalledWith('system')
   })
 })

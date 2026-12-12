@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Design
 
-L'apparence suit la famille douzeEnsemble, dont la référence est le `DESIGN.md` du dépôt `Website` : neutres communs, un seul accent pour l'application (framboise, `--primary`), titres en Bricolage Grotesque auto-hébergée (`src/fonts/`), boutons pilule (rempli pour la seule action principale), thème et accessibilité dans le menu « ⋯ », monogramme « dE » dans l'en-tête. `--accent` reste la couleur que l'utilisateur donne à une carte. Une couleur se déclare une seule fois avec `light-dark()`.
+L'apparence suit la famille douzeEnsemble, dont la référence est le `DESIGN.md` du dépôt `Website` : neutres communs, un seul accent pour l'application (framboise, `--primary`), titres en Bricolage Grotesque auto-hébergée (`src/fonts/`), boutons pilule (rempli pour la seule action principale), thème et accessibilité dans le menu « ⋯ », monogramme « dE » dans l'en-tête. `--accent` reste la couleur que l'utilisateur donne à une carte. Une couleur se déclare une seule fois avec `light-dark()`. Thème et accessibilité : un seul bouton en haut à droite de chaque écran (`src/components/Preferences.tsx`), jamais dans le menu.
 
 ## What this is
 

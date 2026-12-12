@@ -74,7 +74,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion={a11y.reduceMotion ? "always" : "user"}>
       {route.name === "editor" ? (
-        <EditorView />
+        <EditorView themePreference={themePreference} onThemePreferenceChange={setThemePreference} />
       ) : (
         <HomeView key={importKey} themePreference={themePreference} onThemePreferenceChange={setThemePreference} />
       )}
