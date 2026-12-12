@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { useHashRoute } from "./hooks/useHashRoute";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useSystemDarkMode } from "./hooks/useSystemDarkMode";
+import { applyAccessibility, useAccessibility } from "./lib/accessibility";
 import { decodeGridsFromParam } from "./lib/share";
 import type { ThemePreference } from "./lib/theme";
 import { loadGrids, saveGrids, uid } from "./lib/storage";
@@ -16,6 +18,8 @@ export default function App() {
     "system"
   );
   const systemDark = useSystemDarkMode();
+  const a11y = useAccessibility();
+  useEffect(() => applyAccessibility(a11y), [a11y]);
   const activeTheme = themePreference === "system" ? (systemDark ? "dark" : "light") : themePreference;
 
   // Le thème est déjà posé une première fois par le script inline
@@ -25,7 +29,7 @@ export default function App() {
     document.documentElement.dataset.theme = activeTheme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", activeTheme === "dark" ? "#0f172a" : "#f8fafc");
+      ?.setAttribute("content", activeTheme === "dark" ? "#0f1419" : "#ffffff");
   }, [activeTheme]);
 
   // Renewed after an import below to force HomeView to remount (and so
@@ -67,14 +71,13 @@ export default function App() {
   );
   /* oxlint-enable react/set-state-in-effect */
 
-  if (route.name === "editor") {
-    return <EditorView />;
-  }
   return (
-    <HomeView
-      key={importKey}
-      themePreference={themePreference}
-      onThemePreferenceChange={setThemePreference}
-    />
+    <MotionConfig reducedMotion={a11y.reduceMotion ? "always" : "user"}>
+      {route.name === "editor" ? (
+        <EditorView />
+      ) : (
+        <HomeView key={importKey} themePreference={themePreference} onThemePreferenceChange={setThemePreference} />
+      )}
+    </MotionConfig>
   );
 }

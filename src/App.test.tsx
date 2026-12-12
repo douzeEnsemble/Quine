@@ -76,7 +76,7 @@ describe("App", () => {
     render(<App />);
 
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(meta.getAttribute("content")).toBe("#f8fafc");
+    expect(meta.getAttribute("content")).toBe("#ffffff");
 
     await user.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
     const toggle = screen.getByRole("button", { name: "Thème : Auto" });
@@ -87,7 +87,7 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: "Thème : Clair" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Thème : Clair" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(meta.getAttribute("content")).toBe("#0f172a");
+    expect(meta.getAttribute("content")).toBe("#0f1419");
 
     await user.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
     await user.click(screen.getByRole("button", { name: "Thème : Sombre" }));
@@ -113,6 +113,12 @@ describe("App", () => {
     } finally {
       window.matchMedia = original;
     }
+  });
+
+  it("applies the saved accessibility settings, animations included", () => {
+    localStorage.setItem("bingo.a11y.v1", JSON.stringify({ reduceMotion: true }));
+    render(<App />);
+    expect(document.documentElement.hasAttribute("data-reduce-motion")).toBe(true);
   });
 
   it("does not crash when the theme-color meta tag is absent", () => {
