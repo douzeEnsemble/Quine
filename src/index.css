@@ -1,40 +1,141 @@
+/* Famille douzeEnsemble (référence : DESIGN.md du dépôt Website) : neutres
+   communs, un seul accent pour l'application (le framboise de Quine), titres en
+   Bricolage Grotesque auto-hébergée (licence OFL dans fonts/OFL.txt). Les
+   couleurs choisies par l'utilisateur sur ses cartes restent les siennes. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/bricolage-grotesque.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  color-scheme: light;
-  --bg-1: #f8fafc;
-  --bg-2: #eef2f9;
-  --surface: #ffffff;
-  --surface-border: #e2e8f0;
-  --text: #0f172a;
-  --text-dim: #64748b;
-  /* Comme +1, aucune couleur de marque globale : --accent n'est censé être
-     défini que par une grille précise (GridCard/PlayView le posent en style
-     inline avec sa propre couleur). Ce repli n'existe que pour les endroits
-     sans grille (recherche, formulaire de création) et reprend le bleu de
-     l'unique CTA de l'écran plutôt qu'une couleur de marque arbitraire. */
-  --accent: #2563eb;
-  --danger: #e11d48;
+  color-scheme: light dark;
+  --bg-1: light-dark(#ffffff, #0f1419);
+  --bg-2: light-dark(#eef0f2, #26303a);
+  --surface: light-dark(#ffffff, #182029);
+  --surface-border: light-dark(#d5d8dc, #3a424c);
+  --text: light-dark(#05131d, #e8eaed);
+  --text-dim: light-dark(#3d4650, #b4bac2);
+  --app-accent: #c2255c;
+  --primary: light-dark(#c2255c, #d4668d);
+  --primary-contrast: light-dark(#ffffff, #0f1419);
+  /* Repli hors d'une carte, qui pose sa propre couleur sur --accent. */
+  --accent: var(--primary);
+  --danger: light-dark(#be123c, #fb7185);
   --gold: #f59e0b;
+  /* Voile posé sur l'image de fond d'une carte, pour garder le texte lisible :
+     plus fort en sombre. */
+  --bg-overlay-opacity: 0.55;
   --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Roboto Mono", "SF Mono", Consolas, monospace;
-  /* Opacité du voile posé sur une image de fond de carte, pour garder le
-     texte lisible quelle que soit la photo choisie ; plus fort en sombre
-     (le texte clair a besoin d'un fond plus opaque pour rester net). */
-  --bg-overlay-opacity: 0.55;
+  --font-title: "Bricolage Grotesque", sans-serif;
   font-family: var(--font-ui);
 }
 
-/* data-theme est posé par App.tsx (thème choisi, ou repli sur la
-   préférence système), et une première fois par le script inline
-   d'index.html pour éviter un flash du thème clair au chargement. */
+/* data-theme porte le thème affiché (choix, ou préférence du système). */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-1: #0f172a;
-  --bg-2: #131c2e;
-  --surface: #1c2740;
-  --surface-border: #2f3b56;
-  --text: #f1f5f9;
-  --text-dim: #94a3b8;
   --bg-overlay-opacity: 0.86;
+}
+
+/* Accessibilité : trois réglages indépendants (voir accessibility.ts). */
+:root[data-large-text] {
+  font-size: 125%;
+}
+
+:root[data-high-contrast] {
+  --bg-1: light-dark(#ffffff, #000000);
+  --surface: var(--bg-1);
+  --text: light-dark(#000000, #ffffff);
+  --text-dim: var(--text);
+  --surface-border: var(--text);
+  --primary: light-dark(#951c47, #e299b2);
+}
+
+:root[data-reduce-motion] *,
+:root[data-reduce-motion] *::before,
+:root[data-reduce-motion] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+h1,
+h2 {
+  font-family: var(--font-title);
+  text-wrap: balance;
+}
+
+/* Monogramme douzeEnsemble, lien vers le site. */
+.monogram {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px var(--surface-border);
+}
+
+.monogram img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.monogram:hover,
+.monogram:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 0.2rem;
+}
+
+.accessibility-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.accessibility-option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+
+.accessibility-option input {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.accessibility-option span {
+  display: flex;
+  flex-direction: column;
+}
+
+.accessibility-option small {
+  color: var(--text-dim);
 }
 
 * {
@@ -49,7 +150,7 @@ html, body, #root {
 
 body {
   color: var(--text);
-  background: linear-gradient(160deg, var(--bg-1), var(--bg-2));
+  background: var(--bg-1);
   min-height: 100vh;
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
@@ -110,12 +211,14 @@ button {
      largeur, .topbar passe à la ligne (flex-wrap) plutôt que de tronquer
      davantage. */
   min-width: 150px;
-  font-size: 1.3rem;
+  font-size: 1.75rem;
   margin: 0;
   letter-spacing: -0.02em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 800;
+  color: var(--primary);
 }
 
 .topbar-actions {
@@ -151,9 +254,8 @@ button {
   border: none;
   border-radius: 999px;
   padding: 10px 16px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
 }
 .btn:active {
@@ -167,11 +269,11 @@ button {
 .btn-primary {
   padding: 14px 24px;
   font-size: 1rem;
-  background: #2563eb;
-  color: white;
+  background: var(--primary);
+  color: var(--primary-contrast);
 }
 .btn-primary:hover {
-  background: #1d4ed8;
+  background: color-mix(in srgb, var(--primary) 85%, var(--text));
 }
 /* Action secondaire mais propre à la grille affichée (rejouer, effacer les
    coches) : comme le bouton -1 de +1, une teinte de la couleur de CETTE
@@ -184,8 +286,8 @@ button {
 /* Bouton de chrome (raccourci de la barre du haut, ex : « + Nouvelle
    grille ») : même traitement neutre que .icon-btn, juste avec un libellé. */
 .btn-chrome {
-  border: 1px solid var(--surface-border);
-  background: var(--surface);
+  border: 2px solid var(--surface-border);
+  background: transparent;
   color: var(--text);
 }
 .btn-chrome:hover {
@@ -199,7 +301,7 @@ button {
 }
 .icon-btn {
   position: relative;
-  border: 1px solid var(--surface-border);
+  border: 2px solid var(--surface-border);
   background: var(--surface);
   padding: 10px 14px;
   border-radius: 999px;
@@ -688,13 +790,13 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid var(--surface-border);
-  background: var(--bg-1);
+  border: 2px solid var(--surface-border);
+  background: transparent;
   color: var(--text);
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 2rem;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .modal-btn:disabled {
