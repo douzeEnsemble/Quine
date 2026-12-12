@@ -1180,4 +1180,5 @@ button {
 
 .topbar:not(:has(.topbar-actions)) h1 {
   margin-right: 3.25rem;
+  white-space: normal;
 }
