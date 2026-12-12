@@ -70,7 +70,7 @@ describe("App", () => {
     expect(screen.getByText(/aucune grille pour le moment/i)).toBeInTheDocument();
   });
 
-  it("applies the system theme and cycles it via the toggle button", async () => {
+  it("applies the system theme and the one chosen in the panel", async () => {
     const meta = document.querySelector('meta[name="theme-color"]')!;
     const user = userEvent.setup();
     render(<App />);
@@ -78,21 +78,12 @@ describe("App", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(meta.getAttribute("content")).toBe("#ffffff");
 
-    await user.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
-    const toggle = screen.getByRole("button", { name: "Thème : Auto" });
-    await user.click(toggle);
-    expect(document.documentElement.dataset.theme).toBe("light");
-
-    await user.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
-    expect(screen.getByRole("button", { name: "Thème : Clair" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Thème : Clair" }));
+    await user.click(screen.getByRole("button", { name: "Apparence et accessibilité" }));
+    await user.click(screen.getByRole("radio", { name: "Sombre" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(meta.getAttribute("content")).toBe("#0f1419");
-
-    await user.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
-    await user.click(screen.getByRole("button", { name: "Thème : Sombre" }));
-    await user.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
-    expect(screen.getByRole("button", { name: "Thème : Auto" })).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Auto" }));
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 
   it("resolves the system preference to dark when the system is in dark mode", () => {
@@ -210,8 +201,8 @@ describe("App — détails", () => {
   it("persists the theme preference under bingo.theme.v1", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
-    await user.click(screen.getByRole("button", { name: "Thème : Auto" }));
+    await user.click(screen.getByRole("button", { name: "Apparence et accessibilité" }));
+    await user.click(screen.getByRole("radio", { name: "Clair" }));
     expect(localStorage.getItem("bingo.theme.v1")).toBe(JSON.stringify("light"));
   });
 

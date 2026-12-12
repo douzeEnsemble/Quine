@@ -3,9 +3,16 @@ import { pickColor } from "../lib/colors";
 import { loadGrids, saveGrids, uid } from "../lib/storage";
 import { now } from "../lib/time";
 import { navigate } from "../hooks/useHashRoute";
+import { PreferencesButton } from "../components/Preferences";
+import type { ThemePreference } from "../lib/theme";
 import GridForm, { type GridFormValues } from "../components/GridForm";
 
-export default function EditorView() {
+interface Props {
+  themePreference: ThemePreference;
+  onThemePreferenceChange: (next: ThemePreference) => void;
+}
+
+export default function EditorView({ themePreference, onThemePreferenceChange }: Props) {
   function handleSubmit(values: GridFormValues) {
     const grids = loadGrids();
     const timestamp = now();
@@ -35,6 +42,7 @@ export default function EditorView() {
           ← Retour
         </button>
         <h1>Nouvelle grille</h1>
+        <PreferencesButton theme={themePreference} onThemeChange={onThemePreferenceChange} />
       </header>
 
       <GridForm submitLabel="Générer la grille" onSubmit={handleSubmit} />

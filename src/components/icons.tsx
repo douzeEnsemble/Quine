@@ -31,30 +31,6 @@ export function SearchIcon(props: IconProps) {
   );
 }
 
-export function SunIcon(props: IconProps) {
-  return (
-    <svg {...BASE} {...STROKE} {...props}>
-      <circle cx="12" cy="12" r="4.5" />
-      <line x1="12" y1="2" x2="12" y2="4.5" />
-      <line x1="12" y1="19.5" x2="12" y2="22" />
-      <line x1="2" y1="12" x2="4.5" y2="12" />
-      <line x1="19.5" y1="12" x2="22" y2="12" />
-      <line x1="4.9" y1="4.9" x2="6.6" y2="6.6" />
-      <line x1="17.4" y1="17.4" x2="19.1" y2="19.1" />
-      <line x1="4.9" y1="19.1" x2="6.6" y2="17.4" />
-      <line x1="17.4" y1="6.6" x2="19.1" y2="4.9" />
-    </svg>
-  );
-}
-
-export function MoonIcon(props: IconProps) {
-  return (
-    <svg {...BASE} {...props} fill="currentColor" stroke="none">
-      <path d="M12.5 3a9 9 0 1 0 8.5 12.1A7 7 0 0 1 12.5 3z" />
-    </svg>
-  );
-}
-
 /** Thème "Auto" : un demi-disque plein sur un cercle, pour évoquer clair/sombre
  * à la fois plutôt qu'un choix précis. */
 export function ThemeAutoIcon(props: IconProps) {
@@ -318,13 +294,4 @@ export function PrintIcon(props: IconProps) {
       <rect x="6" y="14" width="12" height="8" />
     </svg>
   );
-}
-
-export function AccessibilityIcon(props: IconProps) {
-  return (
-    <svg {...BASE} {...STROKE} {...props}>
-      <circle cx="12" cy="4.5" r="1.8" />
-      <path d="M4.5 8.5c2.4 1 4.8 1.5 7.5 1.5s5.1-.5 7.5-1.5M12 10v5m0 0-3 6m3-6 3 6" />
-    </svg>
-  )
 }

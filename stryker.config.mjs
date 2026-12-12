@@ -9,6 +9,7 @@
 // point d'entrée, exclu aussi de la couverture) et `components/icons.tsx`
 // (pictogrammes SVG statiques, sans logique à tuer).
 export const targets = {
+  'src/components/Preferences.tsx': ['src/components/Preferences.test.tsx'],
   'src/lib/bingo.ts': ['src/lib/bingo.test.ts'],
   'src/lib/share.ts': ['src/lib/share.test.ts'],
   'src/lib/colors.ts': ['src/lib/colors.test.ts'],

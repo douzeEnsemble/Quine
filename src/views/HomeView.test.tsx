@@ -172,20 +172,17 @@ describe("HomeView", () => {
   });
 
   it.each([
-    ["system", "Auto", "light"],
-    ["light", "Clair", "dark"],
-    ["dark", "Sombre", "system"],
-  ] as const)(
-    "cycles the theme preference from %s to %s",
-    async (current, label, next) => {
-      const user = userEvent.setup();
-      const { onThemePreferenceChange } = renderHome({ themePreference: current });
-      openMenu();
-      const toggle = screen.getByRole("button", { name: `Thème : ${label}` });
-      await user.click(toggle);
-      expect(onThemePreferenceChange).toHaveBeenCalledWith(next);
-    }
-  );
+    ["system", "Auto", "Clair", "light"],
+    ["light", "Clair", "Sombre", "dark"],
+    ["dark", "Sombre", "Auto", "system"],
+  ] as const)("depuis le thème %s, coche %s et transmet le choix %s", async (current, label, choice, next) => {
+    const user = userEvent.setup();
+    const { onThemePreferenceChange } = renderHome({ themePreference: current });
+    await user.click(screen.getByRole("button", { name: "Apparence et accessibilité" }));
+    expect(screen.getByRole("radio", { name: label })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: choice }));
+    expect(onThemePreferenceChange).toHaveBeenCalledWith(next);
+  });
 
   describe("suppression et annulation", () => {
     it("requires a confirming second click before deleting a grid", async () => {
@@ -1293,7 +1290,7 @@ describe("HomeView — détails", () => {
   });
 
   describe("menu", () => {
-    it.each([["Thème : Auto"], ["Synchroniser mes grilles"], ["Mode focus"], ["Plein écran"], ["Rechercher"], [/^Vue : Actives/]])(
+    it.each([["Synchroniser mes grilles"], ["Mode focus"], ["Plein écran"], ["Rechercher"], [/^Vue : Actives/]])(
       "se referme après « %s »",
       async (name) => {
         saveGrids([makeGrid()]);
@@ -1305,13 +1302,6 @@ describe("HomeView — détails", () => {
         expect(document.querySelector(".topbar-menu")).not.toBeInTheDocument();
       },
     );
-
-    it("le bouton de thème porte son libellé en nom accessible et en infobulle", () => {
-      renderHome();
-      openMenu();
-      expect(menuButton("Thème : Auto")).toHaveAttribute("aria-label", "Thème : Auto");
-      expect(menuButton("Thème : Auto")).toHaveAttribute("title", "Thème : Auto");
-    });
 
     it("marque le menu et le bouton Synchroniser en alerte seulement en erreur de synchro", () => {
       const first = renderHome();
@@ -1521,9 +1511,9 @@ describe('famille douzeEnsemble', () => {
   it('ouvre puis ferme les réglages d’accessibilité depuis le menu', () => {
     renderHome()
     fireEvent.click(screen.getByRole('button', { name: /^Ouvrir le menu/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Accessibilité' }))
-    expect(screen.getByRole('dialog', { name: 'Accessibilité' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Apparence et accessibilité' }))
+    expect(screen.getByRole('dialog', { name: 'Apparence et accessibilité' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }))
-    expect(screen.queryByRole('dialog', { name: 'Accessibilité' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Apparence et accessibilité' })).not.toBeInTheDocument()
   })
 })

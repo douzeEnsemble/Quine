@@ -1,4 +1,4 @@
-import { AccessibilityModal } from "../components/AccessibilityModal";
+import { PreferencesButton } from "../components/Preferences";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { Reorder } from "framer-motion";
 import type { ThemePreference } from "../lib/theme";
@@ -14,18 +14,14 @@ import { navigate } from "../hooks/useHashRoute";
 import { useRemoteSync } from "../hooks/useRemoteSync";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import {
-  AccessibilityIcon,
   ArchiveIcon,
   CloseIcon,
   EyeIcon,
   FocusIcon,
   FullscreenIcon,
-  MoonIcon,
   MoreIcon,
   SearchIcon,
-  SunIcon,
   SyncIcon,
-  ThemeAutoIcon,
   type IconProps,
 } from "../components/icons";
 
@@ -34,13 +30,6 @@ import {
 // qrcode), comme SyncPanel dans +1.
 const ShareModal = lazy(() => import("../components/ShareModal"));
 
-const THEME_ICON: Record<ThemePreference, ComponentType<IconProps>> = {
-  system: ThemeAutoIcon,
-  light: SunIcon,
-  dark: MoonIcon,
-};
-const THEME_LABEL: Record<ThemePreference, string> = { system: "Auto", light: "Clair", dark: "Sombre" };
-const NEXT_THEME: Record<ThemePreference, ThemePreference> = { system: "light", light: "dark", dark: "system" };
 
 type ArchiveView = "active" | "archived";
 const ARCHIVE_VIEW_ICON: Record<ArchiveView, ComponentType<IconProps>> = { active: EyeIcon, archived: ArchiveIcon };
@@ -114,7 +103,6 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
   // toujours visible dans l'en-tête : c'est l'action la plus fréquente, elle
   // ne doit pas se cacher derrière un clic supplémentaire.
   const [menuOpen, setMenuOpen] = useState(false);
-  const [a11yOpen, setA11yOpen] = useState(false);
 
   // Garde un instantané des grilles avant une suppression, pour permettre de
   // l'annuler pendant quelques secondes via le message qui apparaît en bas
@@ -391,7 +379,6 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
       : archivedCount > 0
         ? `Vue : Actives (${archivedCount} archivée(s))`
         : "Vue : Actives";
-  const ThemeIcon = THEME_ICON[themePreference];
   const ArchiveViewIcon = ARCHIVE_VIEW_ICON[archiveView];
 
   // Retrouvées par id à chaque rendu plutôt que gardées telles quelles dans
@@ -436,6 +423,7 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
               <img src={`${import.meta.env.BASE_URL}monogramme.svg`} width="36" height="36" alt="Site douzeEnsemble" />
             </a>
             <h1>Quine</h1>
+            <PreferencesButton theme={themePreference} onThemeChange={onThemePreferenceChange} />
             <div className="topbar-actions">
               <button className="btn btn-chrome" onClick={() => navigate("editor")}>
                 + Nouvelle grille
@@ -467,28 +455,6 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
                     <SearchIcon />
                   </button>
                 )}
-                <button
-                  className="icon-btn"
-                  onClick={() => {
-                    onThemePreferenceChange(NEXT_THEME[themePreference]);
-                    setMenuOpen(false);
-                  }}
-                  aria-label={`Thème : ${THEME_LABEL[themePreference]}`}
-                  title={`Thème : ${THEME_LABEL[themePreference]}`}
-                >
-                  <ThemeIcon />
-                </button>
-                <button
-                  className="icon-btn"
-                  onClick={() => {
-                    setA11yOpen(true);
-                    setMenuOpen(false);
-                  }}
-                  aria-label="Accessibilité"
-                  title="Accessibilité"
-                >
-                  <AccessibilityIcon />
-                </button>
                 <button
                   className={`icon-btn${hasSyncError ? " icon-btn--alert" : ""}`}
                   onClick={() => {
@@ -597,7 +563,6 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
         </Reorder.Group>
       )}
 
-      {a11yOpen && <AccessibilityModal onClose={() => setA11yOpen(false)} />}
 
       {syncOpen && (
         <ErrorBoundary

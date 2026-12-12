@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { COLORS } from "../lib/colors";
 import { loadGrids, saveGrids } from "../lib/storage";
 import EditorView from "./EditorView";
@@ -14,17 +14,27 @@ afterEach(() => {
   cleanup();
 });
 
+const onThemePreferenceChange = vi.fn();
+
 describe("EditorView", () => {
+  it("offre les réglages en haut de l'écran", async () => {
+    const user = userEvent.setup();
+    render(<EditorView themePreference="system" onThemePreferenceChange={onThemePreferenceChange} />);
+    await user.click(screen.getByRole("button", { name: "Apparence et accessibilité" }));
+    await user.click(screen.getByRole("radio", { name: "Sombre" }));
+    expect(onThemePreferenceChange).toHaveBeenCalledWith("dark");
+  });
+
   it("navigates home when going back", async () => {
     const user = userEvent.setup();
-    render(<EditorView />);
+    render(<EditorView themePreference="system" onThemePreferenceChange={onThemePreferenceChange} />);
     await user.click(screen.getByRole("button", { name: /retour/i }));
     expect(window.location.hash).toBe("#home");
   });
 
   async function generateGrid() {
     const user = userEvent.setup();
-    render(<EditorView />);
+    render(<EditorView themePreference="system" onThemePreferenceChange={onThemePreferenceChange} />);
     await user.selectOptions(screen.getByRole("combobox", { name: /taille de la grille/i }), "3");
     await user.type(
       screen.getByPlaceholderText(/écrivez chaque phrase/i),
