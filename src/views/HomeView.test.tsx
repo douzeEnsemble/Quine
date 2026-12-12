@@ -1506,6 +1506,7 @@ describe('famille douzeEnsemble', () => {
     const link = document.querySelector('a.monogram')!
     expect(link).toHaveAttribute('href', 'https://www.douzeensemble.fr/')
     expect(link.querySelector('img')).toHaveAttribute('alt', 'Site douzeEnsemble')
+    expect(link.querySelector('img')).toHaveAttribute('src', `${import.meta.env.BASE_URL}monogramme.svg`)
   })
 
   it('ouvre puis ferme les réglages d’accessibilité depuis le menu', () => {
