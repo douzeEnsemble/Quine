@@ -57,6 +57,7 @@ function makeRemoteSync(overrides: Partial<UseRemoteSyncResult> = {}): UseRemote
     errorMessage: null,
     createCode: vi.fn(),
     joinCode: vi.fn(),
+    resend: vi.fn(),
     disable: vi.fn(),
     ...overrides,
   };
@@ -628,6 +629,32 @@ describe("ShareModal", () => {
         });
         render(<ShareModal {...defaultProps} grids={[]} remoteSync={remoteSync} onClose={vi.fn()} />);
         expect(screen.getByText("Ce code de synchronisation n'existe plus.")).toBeInTheDocument();
+      });
+
+      it("signale un écart de synchronisation et permet de renvoyer", () => {
+        const resend = vi.fn();
+        const remoteSync = makeRemoteSync({
+          code: "ABCDEFGH",
+          status: "mismatch",
+          errorMessage: "Le serveur n'a pas enregistré exactement tes grilles.",
+          resend,
+        });
+        render(<ShareModal {...defaultProps} grids={[]} remoteSync={remoteSync} onClose={vi.fn()} />);
+        expect(screen.getByText("Le serveur n'a pas enregistré exactement tes grilles.")).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Renvoyer" }));
+        expect(resend).toHaveBeenCalledTimes(1);
+      });
+
+      it("retombe sur un libellé générique en cas d'écart sans détail", () => {
+        const remoteSync = makeRemoteSync({ code: "ABCDEFGH", status: "mismatch", errorMessage: null });
+        render(<ShareModal {...defaultProps} grids={[]} remoteSync={remoteSync} onClose={vi.fn()} />);
+        expect(screen.getByText("Écart de synchronisation")).toBeInTheDocument();
+      });
+
+      it("n'affiche pas « Renvoyer » hors écart", () => {
+        const remoteSync = makeRemoteSync({ code: "ABCDEFGH", status: "synced" });
+        render(<ShareModal {...defaultProps} grids={[]} remoteSync={remoteSync} onClose={vi.fn()} />);
+        expect(screen.queryByRole("button", { name: "Renvoyer" })).not.toBeInTheDocument();
       });
 
       it("affiche un message d'erreur générique si aucun message précis n'est fourni", () => {

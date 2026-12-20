@@ -38,6 +38,7 @@ const REMOTE_STATUS_LABEL: Record<UseRemoteSyncResult["status"], string> = {
   syncing: "Synchronisation…",
   synced: "Synchronisé ✓",
   error: "Erreur de synchronisation",
+  mismatch: "Écart de synchronisation",
 };
 
 const JOIN_OUTCOME_ERROR: Record<"invalid" | "not-found" | "error", string> = {
@@ -188,10 +189,15 @@ export default function ShareModal({
               <>
                 <p className="sync-code">{formatSyncCode(remoteSync.code)}</p>
                 <p className={`sync-status sync-status--${remoteSync.status}`}>
-                  {remoteSync.status === "error" && remoteSync.errorMessage
+                  {(remoteSync.status === "error" || remoteSync.status === "mismatch") && remoteSync.errorMessage
                     ? remoteSync.errorMessage
                     : REMOTE_STATUS_LABEL[remoteSync.status]}
                 </p>
+                {remoteSync.status === "mismatch" && (
+                  <button className="modal-btn" onClick={() => void remoteSync.resend()}>
+                    Renvoyer
+                  </button>
+                )}
                 <button className="modal-btn" onClick={remoteSync.disable}>
                   Se déconnecter
                 </button>

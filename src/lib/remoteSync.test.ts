@@ -6,6 +6,7 @@ import {
   isValidSyncCode,
   normalizeSyncCode,
   pushSyncState,
+  sameGrids,
 } from "./remoteSync";
 import type { Grid } from "./bingo";
 
@@ -230,5 +231,18 @@ describe("appels réseau", () => {
         pushSyncState(WORKER_URL, "ABCDEFGH", { baseVersion: 0, grids: [] })
       ).rejects.toThrow(new Error("Réponse du serveur invalide."));
     });
+  });
+});
+
+describe("sameGrids", () => {
+  it("reconnaît la même donnée", () => {
+    expect(sameGrids([{ id: "a", title: "x" }], [{ id: "a", title: "x" }])).toBe(true);
+    expect(sameGrids([], [])).toBe(true);
+  });
+
+  it("reconnaît une donnée différente (valeur, nombre, ordre)", () => {
+    expect(sameGrids([{ id: "a", title: "x" }], [{ id: "a", title: "y" }])).toBe(false);
+    expect(sameGrids([], [{ id: "a" }])).toBe(false);
+    expect(sameGrids([{ id: "a" }, { id: "b" }], [{ id: "b" }, { id: "a" }])).toBe(false);
   });
 });

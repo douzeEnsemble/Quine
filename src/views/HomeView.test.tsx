@@ -1040,6 +1040,7 @@ describe("HomeView", () => {
           errorMessage: null,
           createCode: async () => false,
           joinCode: async () => "error",
+          resend: async () => {},
           disable: () => {},
         };
       });
@@ -1070,6 +1071,7 @@ describe("HomeView", () => {
         errorMessage: "Failed to fetch",
         createCode: async () => false,
         joinCode: async () => "error",
+        resend: async () => {},
         disable: () => {},
       });
 
@@ -1079,6 +1081,22 @@ describe("HomeView", () => {
       expect(menuBtn).toHaveClass("icon-btn--alert");
     });
 
+    it("marque aussi le bouton du menu quand le serveur n'a pas enregistré la donnée envoyée", () => {
+      vi.mocked(useRemoteSync).mockReturnValue({
+        code: "ABCDEFGH",
+        status: "mismatch",
+        errorMessage: "Le serveur n'a pas enregistré exactement tes grilles.",
+        createCode: async () => false,
+        joinCode: async () => "error",
+        resend: async () => {},
+        disable: () => {},
+      });
+
+      renderHome();
+
+      expect(screen.getByRole("button", { name: "Ouvrir le menu (erreur de synchronisation)" })).toHaveClass("icon-btn--alert");
+    });
+
     it("marque aussi le bouton Synchroniser du menu déroulant quand la synchro est en erreur", () => {
       vi.mocked(useRemoteSync).mockReturnValue({
         code: "ABCDEFGH",
@@ -1086,6 +1104,7 @@ describe("HomeView", () => {
         errorMessage: "Failed to fetch",
         createCode: async () => false,
         joinCode: async () => "error",
+        resend: async () => {},
         disable: () => {},
       });
 
@@ -1103,6 +1122,7 @@ describe("HomeView", () => {
         errorMessage: null,
         createCode: async () => false,
         joinCode: async () => "error",
+        resend: async () => {},
         disable: () => {},
       });
 
@@ -1252,7 +1272,7 @@ describe("HomeView — détails", () => {
     let trigger: (() => void) | undefined;
     vi.mocked(useRemoteSync).mockImplementation((_u, _g, _s, onRemoteUpdate) => {
       trigger = onRemoteUpdate;
-      return { code: null, status: "disabled", errorMessage: null, createCode: async () => false, joinCode: async () => "error", disable: () => {}, ...overrides };
+      return { code: null, status: "disabled", errorMessage: null, createCode: async () => false, joinCode: async () => "error", resend: async () => {}, disable: () => {}, ...overrides };
     });
     return () => trigger?.();
   };
