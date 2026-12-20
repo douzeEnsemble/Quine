@@ -475,7 +475,7 @@ describe("useRemoteSync", () => {
     it("pousse un changement local après le délai de regroupement, depuis la dernière version connue", async () => {
       window.localStorage.setItem("bingo.sync.code.v1", JSON.stringify("ABCDEFGH"));
       vi.mocked(fetchSyncState).mockResolvedValue({ version: 0, grids: [] });
-      vi.mocked(pushSyncState).mockResolvedValue({ accepted: true, state: { version: 1, grids: [] } });
+      vi.mocked(pushSyncState).mockImplementation(async (_url, _code, push) => ({ accepted: true, state: { version: 1, grids: push.grids } }));
       const { result } = renderHook(() => useHost(WORKER_URL, []));
       await act(async () => {
         await vi.runOnlyPendingTimersAsync();
@@ -752,7 +752,7 @@ describe("useRemoteSync", () => {
         storeCode()
         vi.mocked(fetchSyncState).mockResolvedValue({ version: 0, grids: [] })
         vi.mocked(createSyncCode).mockRejectedValue(new Error('boom'))
-        vi.mocked(pushSyncState).mockResolvedValue({ accepted: true, state: { version: 1, grids: [] } })
+        vi.mocked(pushSyncState).mockImplementation(async (_u, _c, push) => ({ accepted: true, state: { version: 1, grids: push.grids } }))
         const { result } = renderHook(() => useHost(WORKER_URL, []))
         await flush()
         await act(async () => {
@@ -771,6 +771,98 @@ describe("useRemoteSync", () => {
         })
         act(() => result.current.sync.disable())
         expect(result.current.sync.errorMessage).toBeNull()
+      })
+    })
+
+    describe('contrôle de la donnée enregistrée (DATA-03)', () => {
+      const MISMATCH = "Le serveur n'a pas enregistré exactement tes grilles."
+      const setup = async () => {
+        storeCode()
+        vi.mocked(fetchSyncState).mockResolvedValue({ version: 0, grids: [] })
+        const hook = renderHook(() => useHost(WORKER_URL, []))
+        await flush()
+        return hook
+      }
+      const edit = async (hook: Awaited<ReturnType<typeof setup>>) => {
+        act(() => hook.result.current.setGrids([makeGrid({ title: 'Modifiée' })]))
+        await advance(5_000)
+      }
+
+      it('signale un écart quand le serveur a enregistré autre chose que ce qui a été envoyé', async () => {
+        const hook = await setup()
+        vi.mocked(pushSyncState).mockResolvedValue({ accepted: true, state: { version: 1, grids: [makeGrid({ title: 'Autre' })] } })
+        await edit(hook)
+        expect(hook.result.current.sync.status).toBe('mismatch')
+        expect(hook.result.current.sync.errorMessage).toBe(MISMATCH)
+        expect(window.localStorage.getItem('bingo.sync.version.v1')).toBe(JSON.stringify(1))
+      })
+
+      it("un sondage réussi n'efface pas l'écart signalé", async () => {
+        const hook = await setup()
+        vi.mocked(pushSyncState).mockResolvedValue({ accepted: true, state: { version: 1, grids: [] } })
+        await edit(hook)
+        vi.mocked(fetchSyncState).mockResolvedValue({ version: 1, grids: [] })
+        await advance(20_000)
+        expect(hook.result.current.sync.status).toBe('mismatch')
+        expect(hook.result.current.sync.errorMessage).toBe(MISMATCH)
+      })
+
+      it("« Renvoyer » repousse les grilles locales depuis la version du serveur ; un état conforme efface l'écart", async () => {
+        const hook = await setup()
+        vi.mocked(pushSyncState).mockResolvedValue({ accepted: true, state: { version: 1, grids: [] } })
+        await edit(hook)
+        expect(hook.result.current.sync.status).toBe('mismatch')
+        vi.mocked(pushSyncState).mockClear()
+        vi.mocked(pushSyncState).mockImplementation(async (_u, _c, push) => ({ accepted: true, state: { version: 2, grids: push.grids } }))
+        await act(async () => {
+          await hook.result.current.sync.resend()
+        })
+        expect(pushSyncState).toHaveBeenCalledWith(WORKER_URL, 'ABCDEFGH', { baseVersion: 1, grids: [makeGrid({ title: 'Modifiée' })] })
+        expect(hook.result.current.sync.status).toBe('synced')
+        expect(hook.result.current.sync.errorMessage).toBeNull()
+      })
+
+      it("pendant le renvoi, la synchro est « en cours » et le message d'écart est retiré", async () => {
+        const hook = await setup()
+        vi.mocked(pushSyncState).mockResolvedValue({ accepted: true, state: { version: 1, grids: [] } })
+        await edit(hook)
+        let release!: (value: Awaited<ReturnType<typeof pushSyncState>>) => void
+        vi.mocked(pushSyncState).mockReturnValue(new Promise((resolve) => (release = resolve)))
+        let pending!: Promise<void>
+        act(() => {
+          pending = hook.result.current.sync.resend()
+        })
+        expect(hook.result.current.sync.status).toBe('syncing')
+        expect(hook.result.current.sync.errorMessage).toBeNull()
+        await act(async () => {
+          release({ accepted: true, state: { version: 2, grids: [makeGrid({ title: 'Modifiée' })] } })
+          await pending
+        })
+        expect(hook.result.current.sync.status).toBe('synced')
+      })
+
+      it('un renvoi qui échoue passe en erreur', async () => {
+        const hook = await setup()
+        vi.mocked(pushSyncState).mockResolvedValue({ accepted: true, state: { version: 1, grids: [] } })
+        await edit(hook)
+        vi.mocked(pushSyncState).mockRejectedValue(new Error('hors ligne'))
+        await act(async () => {
+          await hook.result.current.sync.resend()
+        })
+        expect(hook.result.current.sync.status).toBe('error')
+      })
+
+      it('un renvoi sans code ou sans worker configuré ne fait rien', async () => {
+        const noCode = renderHook(() => useHost(WORKER_URL, []))
+        await act(async () => {
+          await noCode.result.current.sync.resend()
+        })
+        const noWorker = renderHook(() => useHost(undefined, []))
+        await act(async () => {
+          await noWorker.result.current.sync.resend()
+        })
+        expect(pushSyncState).not.toHaveBeenCalled()
+        expect(noCode.result.current.sync.status).toBe('disabled')
       })
     })
 

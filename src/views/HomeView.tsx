@@ -369,7 +369,7 @@ export default function HomeView({ themePreference, onThemePreferenceChange }: P
   // bouton Synchroniser dans le menu déroulant : sans ça, rien ne
   // l'indiquait en dehors de la modale Synchroniser elle-même, qu'il faut
   // donc ouvrir "à l'aveugle" pour découvrir qu'un souci existe.
-  const hasSyncError = remoteSync.status === "error";
+  const hasSyncError = remoteSync.status === "error" || remoteSync.status === "mismatch";
   const menuButtonLabel = `${menuOpen ? "Masquer le menu" : "Ouvrir le menu"}${hasSyncError ? " (erreur de synchronisation)" : ""}`;
   const syncButtonLabel = `Synchroniser mes grilles${hasSyncError ? " (erreur de synchronisation)" : ""}`;
   const deviceFullscreenLabel = deviceFullscreen ? "Quitter le plein écran" : "Plein écran";
